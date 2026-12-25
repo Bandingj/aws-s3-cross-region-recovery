@@ -30,7 +30,7 @@ See the [operations runbook](docs/runbook.md) for implementation choices, recove
 Requirements are Terraform 1.14 or newer and Python 3.9 or newer. The first initialization downloads the AWS provider. Terraform uses mocked AWS providers for these tests.
 
 ```bash
-terraform init -backend=false -lockfile=readonly
+terraform init -backend=false
 terraform fmt -check -recursive
 terraform validate
 terraform test
