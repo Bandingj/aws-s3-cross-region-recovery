@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="850" viewBox="0 0 1520 850" role="img" aria-labelledby="description" font-family="Inter, Arial, sans-serif">
+<title id="description">Terraform creates a primary and recovery S3 bucket and configures a scoped IAM role. The drill writes a primary object and reads its replicated version in the recovery Region.</title>
+<defs><marker id="arrow-087F73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#087F73"/></marker><marker id="arrow-235CC8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#235CC8"/></marker><marker id="arrow-6750BC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#6750BC"/></marker><marker id="arrow-A15A12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#A15A12"/></marker><marker id="arrow-AA294A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#AA294A"/></marker><marker id="arrow-506580" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#506580"/></marker></defs>
+<rect x="0" y="0" width="1520" height="850" rx="0" fill="#F2F6FB" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1520" height="153" rx="0" fill="#122941" stroke="none" stroke-width="2"/>
+<rect x="44" y="49" width="5" height="65" rx="2" fill="#4DDFCB" stroke="none" stroke-width="2"/>
+<text x="69" y="80" fill="#FFFFFF" font-size="51" font-weight="750" text-anchor="start">AWS S3 cross-region recovery</text>
+<text x="71" y="116" fill="#CFDDEF" font-size="23" font-weight="500" text-anchor="start">Infrastructure relationships and the object recovery path</text>
+<rect x="38" y="178" width="1444" height="225" rx="23" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<text x="62" y="217" fill="#162B43" font-size="24" font-weight="700" text-anchor="start">Provisioning and permissions</text>
+<rect x="38" y="425" width="1444" height="360" rx="23" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<text x="62" y="464" fill="#162B43" font-size="24" font-weight="700" text-anchor="start">Recovery data path</text>
+<rect x="392" y="487" width="412" height="237" rx="23" fill="#EAF1FF" stroke="#CFDAE7" stroke-width="2"/>
+<text x="416" y="526" fill="#162B43" font-size="24" font-weight="700" text-anchor="start">Primary Region</text>
+<text x="416" y="556" fill="#506580" font-size="18" font-weight="500" text-anchor="start">us-east-1 · receives writes</text>
+<rect x="1044" y="487" width="412" height="237" rx="23" fill="#E8F7F1" stroke="#CFDAE7" stroke-width="2"/>
+<text x="1068" y="526" fill="#162B43" font-size="24" font-weight="700" text-anchor="start">Recovery Region</text>
+<text x="1068" y="556" fill="#506580" font-size="18" font-weight="500" text-anchor="start">us-west-2 · serves recovery reads</text>
+<path d="M426,302 L656,302" fill="none" stroke="#6750BC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-6750BC)" stroke-dasharray="9 7"/>
+<path d="M950,364 L950,448 L750,448 L750,579" fill="none" stroke="#506580" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-506580)" stroke-dasharray="9 7"/>
+<path d="M1123,364 L1123,447 L1411,447 L1411,579" fill="none" stroke="#506580" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-506580)" stroke-dasharray="9 7"/>
+<path d="M314,612 L413,612" fill="none" stroke="#235CC8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-235CC8)"/>
+<path d="M782,629 L1068,629" fill="none" stroke="#A15A12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-A15A12)"/>
+<path d="M1250,697 L1250,752 L188,752 L188,668" fill="none" stroke="#087F73" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-087F73)"/>
+<rect x="67" y="246" width="359" height="116" rx="17" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<rect x="68" y="264" width="5" height="80" rx="2" fill="#6750BC" stroke="none" stroke-width="2"/>
+<rect x="87" y="266" width="56" height="56" rx="14" fill="#F1EDFE" stroke="none" stroke-width="2"/>
+<g transform="translate(99 278)" fill="none" stroke="#6750BC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 12 7-12 7-12-7zm-12 13 12 7 12-7M4 22l12 7 12-7"/></g>
+<text x="156" y="290" fill="#162B43" font-size="23" font-weight="700" text-anchor="start">Terraform</text>
+<text x="157" y="318" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Configures both Regions</text>
+<text x="157" y="343" fill="#506580" font-size="18" font-weight="500" text-anchor="start">and the replication rule</text>
+<rect x="656" y="246" width="704" height="118" rx="17" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<rect x="657" y="264" width="5" height="82" rx="2" fill="#6750BC" stroke="none" stroke-width="2"/>
+<rect x="676" y="266" width="56" height="56" rx="14" fill="#F1EDFE" stroke="none" stroke-width="2"/>
+<g transform="translate(688 278)" fill="none" stroke="#6750BC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l11 4v8c0 6-4 10-11 14C9 25 5 21 5 15V7z"/><path d="m11 16 4 4 7-9"/></g>
+<text x="745" y="290" fill="#162B43" font-size="23" font-weight="700" text-anchor="start">IAM replication role</text>
+<text x="746" y="318" fill="#506580" font-size="18" font-weight="500" text-anchor="start">S3 assumes the role to read source versions and</text>
+<text x="746" y="343" fill="#506580" font-size="18" font-weight="500" text-anchor="start">write under the recovery bucket’s lab prefix.</text>
+<rect x="67" y="552" width="247" height="116" rx="17" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<rect x="68" y="570" width="5" height="80" rx="2" fill="#235CC8" stroke="none" stroke-width="2"/>
+<rect x="87" y="572" width="56" height="56" rx="14" fill="#EAF1FF" stroke="none" stroke-width="2"/>
+<g transform="translate(99 584)" fill="none" stroke="#235CC8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="4"/><path d="M3 11h26m-20 5 4 3-4 3m7 0h6"/></g>
+<text x="156" y="596" fill="#162B43" font-size="23" font-weight="700" text-anchor="start">Drill runner</text>
+<text x="157" y="624" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Upload and verify</text>
+<text x="157" y="649" fill="#506580" font-size="18" font-weight="500" text-anchor="start">one object</text>
+<rect x="413" y="579" width="369" height="118" rx="17" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<rect x="414" y="597" width="5" height="82" rx="2" fill="#235CC8" stroke="none" stroke-width="2"/>
+<rect x="433" y="599" width="56" height="56" rx="14" fill="#EAF1FF" stroke="none" stroke-width="2"/>
+<g transform="translate(445 611)" fill="none" stroke="#235CC8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2 15c.4 3 5 5 10 5s9.6-2 10-5l2-15"/><ellipse cx="16" cy="8" rx="12" ry="5"/><path d="M7 18c4 3 14 3 18 0"/></g>
+<text x="502" y="623" fill="#162B43" font-size="23" font-weight="700" text-anchor="start">Primary S3 bucket</text>
+<text x="503" y="651" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Private and versioned</text>
+<text x="503" y="676" fill="#506580" font-size="18" font-weight="500" text-anchor="start">SSE-S3 encryption</text>
+<rect x="1068" y="579" width="369" height="118" rx="17" fill="#FFFFFF" stroke="#CFDAE7" stroke-width="2"/>
+<rect x="1069" y="597" width="5" height="82" rx="2" fill="#087F73" stroke="none" stroke-width="2"/>
+<rect x="1088" y="599" width="56" height="56" rx="14" fill="#E8F7F1" stroke="none" stroke-width="2"/>
+<g transform="translate(1100 611)" fill="none" stroke="#087F73" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2 15c.4 3 5 5 10 5s9.6-2 10-5l2-15"/><ellipse cx="16" cy="8" rx="12" ry="5"/><path d="M7 18c4 3 14 3 18 0"/></g>
+<text x="1157" y="623" fill="#162B43" font-size="23" font-weight="700" text-anchor="start">Recovery S3 bucket</text>
+<text x="1158" y="651" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Private and versioned</text>
+<text x="1158" y="676" fill="#506580" font-size="18" font-weight="500" text-anchor="start">SSE-S3 encryption</text>
+<rect x="448" y="285" width="184" height="33" rx="10" fill="#F1EDFE" stroke="none" stroke-width="2"/>
+<text x="540.0" y="308" fill="#6750BC" font-size="17" font-weight="700" text-anchor="middle">Creates and scopes</text>
+<rect x="323" y="575" width="79" height="33" rx="10" fill="#EAF1FF" stroke="none" stroke-width="2"/>
+<text x="362.5" y="598" fill="#235CC8" font-size="17" font-weight="700" text-anchor="middle">PUT</text>
+<rect x="815" y="604" width="219" height="33" rx="10" fill="#FFF4E2" stroke="none" stroke-width="2"/>
+<text x="924.5" y="627" fill="#A15A12" font-size="17" font-weight="700" text-anchor="middle">Async replication</text>
+<rect x="717" y="733" width="270" height="33" rx="10" fill="#E8F7F1" stroke="none" stroke-width="2"/>
+<text x="852.0" y="756" fill="#087F73" font-size="17" font-weight="700" text-anchor="middle">Return replica bytes</text>
+<path d="M56 813h33" stroke="#235CC8" stroke-width="4" stroke-linecap="round"/>
+<text x="103" y="820" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Object write</text>
+<path d="M311 813h33" stroke="#A15A12" stroke-width="4" stroke-linecap="round"/>
+<text x="358" y="820" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Cross-Region replication</text>
+<path d="M681 813h33" stroke="#087F73" stroke-width="4" stroke-linecap="round"/>
+<text x="728" y="820" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Recovery read</text>
+<path d="M961 813h33" stroke="#506580" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/>
+<text x="1008" y="820" fill="#506580" font-size="18" font-weight="500" text-anchor="start">Permissions and setup</text>
+</svg>

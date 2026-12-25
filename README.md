@@ -1,65 +1,64 @@
 # AWS S3 Cross-Region Recovery
 
-Practice recovering data from a second AWS Region. Terraform provisions two private, versioned S3 buckets and a prefix-scoped replication rule. A recovery drill uploads one sample object, waits for S3 to report replication, then downloads the replica and checks its contents byte for byte.
+Maintained by [Banding Drammeh Jawara](https://github.com/Bandingj).
+
+[![Validate recovery lab](https://github.com/Bandingj/aws-s3-cross-region-recovery/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Bandingj/aws-s3-cross-region-recovery/actions/workflows/validate.yml)
+
+This lab uses Terraform to configure private S3 buckets in two AWS Regions. A timed drill uploads one sample object, waits for cross-Region replication, and verifies that the exact replica contains the original bytes.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    W["Recovery drill"] -->|Write a versioned test object| P["Primary S3 bucket"]
-    subgraph Primary["Primary AWS Region"]
-        P
-    end
-    subgraph Recovery["Recovery AWS Region"]
-        R["Recovery S3 bucket"]
-    end
-    P -->|Asynchronous replication of the lab prefix| R
-    IAM["S3 replication role"] -. authorizes .-> P
-    IAM -. authorizes .-> R
-    R -->|Read replica and verify bytes| W
-```
+[![AWS S3 cross-region recovery architecture showing Terraform, the IAM replication role, a primary bucket, a recovery bucket, and the paths for writing, replicating, and reading an object.](docs/architecture/s3-recovery-architecture.png)](docs/architecture/s3-recovery-architecture.svg)
 
-- Both buckets block public access, use bucket-owner-enforced ownership, and encrypt objects with SSE-S3.
-- Live replication applies to new versions under the configured prefix. Delete markers and historical versions are outside the replication rule.
-- The drill records observed replication delay and recovery read duration for one object. Application RPO and RTO require workload-level measurements.
+1. **Provision both Regions.** The same Terraform module configures a primary bucket in `us-east-1` and a recovery bucket in `us-west-2` by default. Both buckets use versioning, SSE-S3 encryption, bucket-owner-enforced ownership, and all four S3 public access blocks.
+2. **Authorize replication.** S3 assumes an IAM role that reads source versions and writes to the configured prefix on the destination bucket.
+3. **Replicate new versions.** The rule processes new object versions under `recovery-drill/`. It leaves delete markers disabled. Historical versions require a Batch Replication workflow.
+4. **Verify recovery.** The drill polls the uploaded version, reads the corresponding replica, and compares the files byte for byte.
 
-See the [operations runbook](docs/runbook.md) for implementation choices, recovery troubleshooting, and version-aware cleanup.
+## Validate locally
 
-## Validate without an AWS account
-
-Requirements are Terraform 1.14 or newer and Python 3.9 or newer. The first initialization downloads the AWS provider. Terraform uses mocked AWS providers for these tests.
-
-```bash
-terraform init -backend=false
-terraform fmt -check -recursive
-terraform validate
-terraform test
-python3 -m unittest discover -s tests -p 'test_*.py'
-```
-
-## Deploy a sandbox and run a recovery drill
-
-1. Use a sandbox AWS account with two enabled Regions. The deploying identity needs S3 and IAM provisioning permissions, including permission to pass the specific replication role to S3. The identity running the drill needs S3 read and write access to the lab buckets.
-2. Select your normal AWS CLI profile or IAM role, then confirm the account.
+1. **Clone the repository.** Install Terraform 1.14 or newer and Python 3.9 or newer.
 
    ```bash
-   aws sts get-caller-identity
-   cp terraform.tfvars.example terraform.tfvars
+   git clone https://github.com/Bandingj/aws-s3-cross-region-recovery.git
+   cd aws-s3-cross-region-recovery
+   terraform version
+   python3 --version
    ```
 
-3. Set the Regions and resource prefix in `terraform.tfvars`. Review the plan before applying. S3 can charge for requests, replicated storage, and cross-Region data transfer. [AWS S3 pricing](https://aws.amazon.com/s3/pricing/)
-4. Apply the saved plan, then run one recovery drill.
+2. **Initialize and check Terraform.** Initialization downloads the AWS provider from the Terraform registry.
 
    ```bash
-   terraform plan -out=recovery.tfplan
-   terraform apply recovery.tfplan
-   python3 scripts/recovery_drill.py --timeout 900 --interval 10
+   terraform init -backend=false
+   terraform fmt -check -recursive
+   terraform validate
    ```
 
-5. Save the key, version IDs, and measured times from the drill output. Follow the [cleanup steps](docs/runbook.md#remove-the-lab) to delete the dedicated test versions and destroy the stack.
+   **Checkpoint:** Terraform reports that the configuration is valid.
 
-## Verification and scope
+3. **Run the test suites.** The Terraform tests use mocked providers. The Python tests cover success, failure, timeout, and the recovery read.
 
-The repository includes mocked Terraform plan checks and Python tests for polling, timeouts, replication failure, and the complete read path. The optional live drill exercises S3 object recovery across Regions in one sandbox account.
+   ```bash
+   terraform test
+   python3 -m unittest discover -s tests -p 'test_*.py'
+   ```
 
-Inspired by [Dieudonne Akuphe’s multi-region AWS disaster recovery project](https://github.com/akupheaws/Multi-Region-Disaster-Recovery-on-AWS). The Terraform, recovery drill, documentation, and diagrams in this repository were developed independently.
+   **Checkpoint:** Two Terraform tests and four Python tests pass. The same checks run in [GitHub Actions](https://github.com/Bandingj/aws-s3-cross-region-recovery/actions/workflows/validate.yml).
+
+## Run the AWS sandbox exercise
+
+The [recovery runbook](docs/runbook.md) takes you from account verification and Terraform plan review through bucket checks, a timed drill, troubleshooting, and version-aware cleanup. It includes a diagram of the recovery sequence and the expected result at each step.
+
+The measurements describe one object in a same-account storage recovery drill. Application-level recovery time and recovery point objectives require workload-level measurements.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [`main.tf`](main.tf) | Regional bucket modules, replication role, and S3 replication rule |
+| [`modules/private-bucket/`](modules/private-bucket/) | Versioning, ownership, encryption, and public access controls |
+| [`scripts/recovery_drill.py`](scripts/recovery_drill.py) | Upload, status polling, version-specific recovery read, and byte comparison |
+| [`tests/`](tests/) | Mocked Terraform tests and Python drill tests |
+| [`docs/runbook.md`](docs/runbook.md) | Deployment, verification, troubleshooting, and cleanup |
+
+The architecture images are available as PNGs and editable SVGs in [`docs/architecture/`](docs/architecture/).
