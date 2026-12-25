@@ -1,0 +1,4 @@
+name               = "s3-recovery-lab"
+primary_region     = "us-east-1"
+recovery_region    = "us-west-2"
+replication_prefix = "recovery-drill/"
