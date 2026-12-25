@@ -4,7 +4,13 @@ Maintained by [Banding Drammeh Jawara](https://github.com/Bandingj).
 
 [![Validate recovery lab](https://github.com/Bandingj/aws-s3-cross-region-recovery/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Bandingj/aws-s3-cross-region-recovery/actions/workflows/validate.yml)
 
-This lab uses Terraform to configure private S3 buckets in two AWS Regions. A timed drill uploads one sample object, waits for cross-Region replication, and verifies that the exact replica contains the original bytes.
+## Problem and solution
+
+An outage in the primary AWS Region can make stored files inaccessible. The recovery team needs a copy in a second Region and a repeatable way to check that it can read that copy.
+
+This lab uses Terraform to configure two private, versioned S3 buckets and replicate new object versions across Regions. A recovery drill uploads a sample file, waits for replication, downloads the exact replica version, and compares its bytes with the original. It records how long replication and retrieval take.
+
+GitHub Actions verifies the Terraform configuration and drill logic with mocked AWS resources. The runbook gives the steps for measuring recovery in an AWS sandbox.
 
 ## Architecture
 
